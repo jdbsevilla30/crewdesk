@@ -14,6 +14,7 @@ import { openCommand } from "./command.js";
 import { tr } from "./theme.js";
 import { acceptContract, acceptConfig, openSetup, acceptChoose } from "./accept.js";
 import { readSecret, connectSecret, forgetSecret, ensureDataDir, secretsSupported } from "./secrets.js";
+import { demoOn, setDemo, DEMO_KEY, demoBoard, demoGql } from "./demo.js";
 import { prefs, stageOf, visible, labelFilterOn, STAGES, TYPE_ORDER, loadWorkspace, workflowPanel, workflowInit } from "./linearconfig.js";
 
 const SOURCE = "crewdesk.linear.source";          // the Linear URL
@@ -32,6 +33,8 @@ const STAGE_ORDER = ["taken", "turned", "posted", "cleared"];
 const readKey = () => readSecret("linear");
 
 // ---------- the source URL ----------
+// what the board shows: the sample tickets in demo mode (demo.js), else the saved Linear URL
+const currentSource = () => (demoOn() ? { kind: "demo" } : parseSource(shared(SOURCE)));
 export function parseSource(url) {
   const m = String(url ?? "").trim().match(/linear\.app\/([^/]+)\/([^?#]*)/i);
   if (!m) return null;
@@ -77,6 +80,7 @@ function request(src) {
 }
 
 async function gql(key, query, variables) {
+  if (key === DEMO_KEY) return demoGql(query, variables);
   const res = await fetch(ENDPOINT, {
     method: "POST", headers: { Authorization: key, "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
@@ -97,6 +101,7 @@ async function gql(key, query, variables) {
 }
 
 async function load(key, src) {
+  if (src.kind === "demo") return demoBoard();
   const req = request(src);
   return req.pick(await gql(key, req.query, req.variables));
 }
@@ -204,7 +209,7 @@ function useSource(view, cx, url) {
 
 async function refresh(view, cx, rereadKey) {
   if (rereadKey || !view.key) view.key = await readKey().catch(() => null);
-  const src = parseSource(shared(SOURCE));
+  const src = currentSource();
   if (!view.key || !src) { cx.notify(); return; }
   view.loading = true; cx.notify();
   try {
@@ -381,7 +386,7 @@ function contractCard(view, t, i, hs, ps) {
     .tooltip(`${i.identifier} · ${i.priority ? `priority ${["", "urgent", "high", "medium", "low"][i.priority]}` : "no priority"}${i.project ? ` · ${i.project.name}` : ""}\nClick: open in Linear · Right-click: copy ${i.identifier}`)
     .on_mouse_down("left", stop)
     .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); cx.write_to_clipboard(i.identifier); notify({ title: `Copied ${i.identifier}`, level: "info", timeout: 1500 }); })
-    .on_click(() => openUrl(i.url))
+    .on_click(() => (demoOn() ? notify({ title: `${i.identifier} is a sample ticket`, body: "With Linear connected, a click opens the ticket in Linear.", level: "info", timeout: 2500 }) : openUrl(i.url)))
     .child(frame(t, `cf-${i.identifier}`, body, { hot: who.some((h) => h.state === "blocked"), pad: 7 }));
 }
 
@@ -395,8 +400,16 @@ function note(t, lines, extra) {
     .when(Boolean(extra), (el) => el.child(extra)), { pad: 10 });
 }
 
+// demo mode on or off: start over with the samples, or with the saved key and URL
+function switchDemo(view, cx, on) {
+  setDemo(on);
+  view.board = null; view.ws = null; view.teams = null; view.error = null; view.authError = null; view.editing = false; view.settings = false;
+  cx.spawn(async (cx) => { await refresh(view, cx, true); });
+}
+
 export function contractsPanel(view, t) {
-  const src = parseSource(shared(SOURCE));
+  const src = currentSource();
+  const demo = demoOn();
   const header = h_flex().h(36).px(10).gap(6).flex_none().items_center()
     .child(div().flex_none().text_size(12).text_color(t.input).child(tr("LINEAR")))
     .child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.dim).child(view.board?.name ?? ""))
@@ -407,7 +420,9 @@ export function contractsPanel(view, t) {
         shared(GROUPING) === "stage" ? "Grouped in four stages: Taken, Turned in, Posted, Cleared. Click: group by your board's columns"
           : "Grouped by your board's columns (Linear statuses). Click: group in four stages",
         () => setShared(GROUPING, shared(GROUPING) === "stage" ? "board" : "stage")))
-      .child(button(t, "ct-source", "Source", "Show a different Linear view, project or team", (_e, cx) => { view.editing = !view.editing; view.settings = false; cx.notify(); }))
+      .child(demo
+        ? button(t, "ct-demo-leave", "Leave demo", "Back to your own Linear tickets (connect Linear first if you haven't)", (_e, cx) => switchDemo(view, cx, false))
+        : button(t, "ct-source", "Source", "Show a different Linear view, project or team", (_e, cx) => { view.editing = !view.editing; view.settings = false; cx.notify(); }))
       .child(button(t, "ct-workflow", labelFilterOn() ? "Workflow •" : "Workflow",
         "Your statuses' stages, label filters and board options, read from your Linear workspace",
         (_e, cx) => { view.settings = !view.settings; view.editing = false; if (view.settings) openWorkflow(view, cx); else leaveWorkflow(view, cx); cx.notify(); }, Boolean(view.settings)))
@@ -426,9 +441,12 @@ export function contractsPanel(view, t) {
       ...(view.error ? [view.error] : []),
       ...(view.waitingForKey ? ["Waiting for the key… finish in the Connect Linear tab."] : []),
     ], windows
-      ? h_flex().gap(6).child(button(t, "ct-connect", view.authError ? "Connect again" : "Connect Linear", "Open the Connect Linear tab on this PC", (_e, cx) => connect(view, cx), true))
+      ? h_flex().gap(6).flex_wrap().child(button(t, "ct-connect", view.authError ? "Connect again" : "Connect Linear", "Open the Connect Linear tab on this PC", (_e, cx) => connect(view, cx), true))
           .child(button(t, "ct-recheck", "I've connected", "Look for the saved key again", (_e, cx) => cx.spawn(async (cx) => { await refresh(view, cx, true); })))
-      : div().text_size(12).text_color(t.dim).child("The encrypted key store is Windows-only for now.")));
+          .child(button(t, "ct-demo", "Try with sample tickets", "Demo mode: sample tickets instead of Linear. Nothing is sent anywhere and no saved key is used", (_e, cx) => switchDemo(view, cx, true)))
+      : h_flex().gap(6).items_center().flex_wrap()
+          .child(div().text_size(12).text_color(t.dim).child("The encrypted key store is Windows-only for now."))
+          .child(button(t, "ct-demo", "Try with sample tickets", "Demo mode: sample tickets instead of Linear. Nothing is sent anywhere", (_e, cx) => switchDemo(view, cx, true)))));
   }
 
   const sourceForm = note(t, [

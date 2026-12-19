@@ -1,13 +1,13 @@
 #!/bin/sh
 # Crewdesk installer for macOS and Linux. One line, in a terminal:
-#   curl -fsSL https://raw.githubusercontent.com/OWNER/crewdesk/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/jdbsevilla30/crewdesk/main/install.sh | sh
 # It downloads Crewdesk, puts mods/crewdesk into your Herdr home and checks it. An existing copy is kept aside in
 # crewdesk-backups/ next to mods/, never overwritten. It doesn't touch your layouts or keys: afterwards, ask the AI agent in
 # Herdr to add the panels you want (it follows mods/crewdesk/INTEGRATION.md and asks you first).
 # Options: CREWDESK_REPO=owner/name  CREWDESK_REF=main  HERDR_APP_HOME=<folder>
 # Note: saving the Linear key and Discord webhook is Windows-only for now; the other panels work here.
 set -eu
-REPO="${CREWDESK_REPO:-OWNER/crewdesk}"
+REPO="${CREWDESK_REPO:-jdbsevilla30/crewdesk}"
 REF="${CREWDESK_REF:-main}"
 HOME_DIR="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 case "$REPO" in OWNER/*) echo "Set the repository: CREWDESK_REPO=<owner>/<name>" >&2; exit 1 ;; esac

@@ -1,14 +1,27 @@
 # Crewdesk
 
-Agent and ticket tooling for any [Herdr](https://herdr.dev) layout: a Linear board you can work from, one-click
-"Accept" that starts an agent on a ticket (in a fresh git worktree if you like), a Needs-you panel with sounds and
-Discord alerts, Claude usage-limit bars, an agents-by-tab overview and a triage window for agents waiting on you.
+**Run a crew of AI coding agents from your Linear board, inside [Herdr](https://herdr.dev).**
 
-Crewdesk has no look of its own beyond your theme's colours. Every feature is a separate panel or dialog you can adopt
+Crewdesk adds a Linear board you can work from, one-click **Accept** that starts an agent on a ticket (in a fresh git
+worktree if you like), a **Needs you** panel with sounds and Discord alerts, usage-limit bars for Claude, Codex and
+DeepSeek, an agents-by-tab overview and a triage window for agents waiting on you.
+
+![Crewdesk: a Linear board beside the agents working its tickets](preview.png)
+
+<sub>Sample data from Crewdesk's demo mode. Each card shows the agents working on it, matched by branch or tab name.</sub>
+
+It has no look of its own beyond your theme's colours. Every feature is a separate panel or dialog you can adopt
 alone, and a theme can reword, restyle and add avatars to it without touching its code.
 
 > **Integrating Crewdesk into an existing theme?** Read [INTEGRATION.md](INTEGRATION.md) first. It is mandatory for
 > developers and AI agents: audit the target theme, present the features, and ask before changing anything.
+
+## Screenshots
+
+| Needs you | Command window | Agents by tab |
+|---|---|---|
+| ![Needs you: every agent waiting on you, with alert settings](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/needs-you.png) | ![The command window: why an agent is waiting and the bottom of its screen](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/command.png) | ![Agents by tab: every tab with its agents and what they're doing](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/tabs.png) |
+| Every agent waiting on you; it comes on screen when a new one starts waiting. Sounds and Discord alerts are optional. | Why an agent is waiting and the bottom of its screen: Respond, Peek, Zoom, Pin or Later. Ctrl+Shift+A opens it. | Every tab with its agents and sub-agents and what each is doing. |
 
 ## Features
 
@@ -27,17 +40,29 @@ every machine are served from there, so remote machines need no keys.
 
 ## Install
 
-**Easiest: ask Herdr's AI agent.** In any Herdr terminal running an agent, say:
+**Easiest: ask the AI agent in Herdr.** In any Herdr terminal running an agent (Claude Code, Codex…), say:
 
-> Install the Herdr mod at https://github.com/OWNER/crewdesk and add it to my layout. Follow its INTEGRATION.md.
+```
+Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/jdbsevilla30/crewdesk/tree/main/mods/crewdesk
+Follow its INTEGRATION.md.
+```
 
 The agent downloads it, checks your current theme, lists what Crewdesk would add, asks which features you want, and
 adds only those.
 
 **Or one command, then the agent for the layout:**
 
-- Windows (PowerShell): `$env:CREWDESK_REPO="OWNER/crewdesk"; irm https://raw.githubusercontent.com/OWNER/crewdesk/main/install.ps1 | iex`
-- macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/OWNER/crewdesk/main/install.sh | CREWDESK_REPO=OWNER/crewdesk sh`
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/jdbsevilla30/crewdesk/main/install.ps1 | iex
+```
+
+macOS / Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jdbsevilla30/crewdesk/main/install.sh | sh
+```
 
 It puts `mods/crewdesk` in your Herdr home and checks it. An existing copy is moved to `crewdesk-backups/` (next to
 `mods/`), and nothing else is touched. Then ask your agent: *"Add Crewdesk to my layout. Follow mods/crewdesk/INTEGRATION.md."*
@@ -48,8 +73,12 @@ It puts `mods/crewdesk` in your Herdr home and checks it. An existing copy is mo
 Afterwards, connect your own Linear key and Discord webhook from the panels. Optional: merge `examples/keys.json`
 into your `keys.json` (Ctrl+Shift+A: the next agent that needs you).
 
-Requirements: Herdr 0.1.17 or later. The credential store (Linear key, Discord webhook) is Windows-only for now; the
-other features work everywhere. Usage bars read Claude Code's status line (claude.ai plans).
+**Just looking?** The board's **Try with sample tickets** shows Crewdesk with sample data (the screenshots above). In demo
+mode nothing is sent anywhere and no saved key is used; **Leave demo** goes back.
+
+Requirements: Herdr 0.1.17 or later. The credential store (Linear key, Discord webhook, DeepSeek key) is Windows-only
+for now; the other features work everywhere. Usage bars read Claude Code's status line (claude.ai plans) and Codex's
+own session logs.
 
 ## Add panels to a layout
 

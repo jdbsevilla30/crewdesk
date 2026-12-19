@@ -15,7 +15,9 @@
 // Names: "linear" (a Linear personal API key), "discord" (a Discord webhook URL), "deepseek" (a DeepSeek API key,
 // used only to read the balance).
 // Windows only for now (DPAPI): elsewhere secretsSupported() is false and the panels say so.
+// Demo mode (demo.js) seals all of this off: no saved key is read, saved or deleted, and Linear's stands in as DEMO_KEY.
 import { exec, home, appHome, readTextFile, spaces, run, window as win } from "herdr";
+import { demoOn, DEMO_KEY } from "./demo.js";
 
 export const SECRETS = {
   linear: { file: "linear.key", script: "linear-connect.ps1", tab: "Connect Linear" },
@@ -51,11 +53,13 @@ export async function adoptLegacyKeys() {
 }
 
 export async function hasSecret(name) {
+  if (demoOn()) return name === "linear";
   if (!secretsSupported()) return false;
   return Boolean(await readTextFile(keyFile(name)).catch(() => null));
 }
 
 export async function readSecret(name) {
+  if (demoOn()) return name === "linear" ? DEMO_KEY : null;
   if (!secretsSupported()) return null;
   const ps = `$f = ${psq(keyFile(name))}; if (Test-Path -LiteralPath $f) { ` +
     "$s = Get-Content -LiteralPath $f | Select-Object -First 1 | ConvertTo-SecureString; " +
@@ -66,13 +70,14 @@ export async function readSecret(name) {
 }
 
 export async function forgetSecret(name) {
-  if (!secretsSupported()) return;
+  if (demoOn() || !secretsSupported()) return;
   await exec("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script(name), "-Forget"], { timeout: 20000 }).catch(() => {});
 }
 
 // The Connect tab must run here: its script path is this PC's, and the key it saves must be readable here. A tab opened
 // without a target lands in the space being looked at, which may be on an SSH machine (the old "file not found").
 export function connectSecret(name, extraArgs = []) {
+  if (demoOn()) return;
   const s = SECRETS[name];
   const argv = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script(name), ...extraArgs];
   const local = spaces().find((x) => !x.machine && x.active) ?? spaces().find((x) => !x.machine);

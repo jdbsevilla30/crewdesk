@@ -1,4 +1,18 @@
-﻿# Changelog
+# Changelog
+
+## 1.0.0 (2026-12-20)
+
+First public release.
+
+### New
+- **Demo mode.** "Try with sample tickets" on the board (before connecting Linear) shows Crewdesk with sample
+  tickets, people and usage readings. While it's on, no saved key is read, saved or deleted, nothing is sent to Linear,
+  Discord or DeepSeek, and status/assignee changes stay in memory. "Leave demo" goes back.
+- Screenshots and a one-line install in the README; `preview.png` for the Herdr gallery.
+
+### Fixed
+- Usage: "100%" no longer wraps in the compact rows.
+- The one-line installers point at this repository by default.
 
 ## 0.2.0 (2026-12-04)
 

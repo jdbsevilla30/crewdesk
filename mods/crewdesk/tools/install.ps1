@@ -1,13 +1,13 @@
 ﻿<#
   Crewdesk installer for Windows. One line, in PowerShell:
-    irm https://raw.githubusercontent.com/OWNER/crewdesk/main/install.ps1 | iex
+    irm https://raw.githubusercontent.com/jdbsevilla30/crewdesk/main/install.ps1 | iex
   It downloads Crewdesk, puts mods/crewdesk into your Herdr home and checks it. An existing copy is kept aside in
   crewdesk-backups/ next to mods/, never overwritten. It doesn't touch your layouts or keys: afterwards, ask the AI agent in
   Herdr to add the panels you want (it follows mods/crewdesk/INTEGRATION.md and asks you first).
   Options when run as a file:  -Repo owner/name  -Ref main  -Zip <local zip>  -HerdrHome <folder>
 #>
 param(
-  [string]$Repo = $(if ($env:CREWDESK_REPO) { $env:CREWDESK_REPO } else { "OWNER/crewdesk" }),
+  [string]$Repo = $(if ($env:CREWDESK_REPO) { $env:CREWDESK_REPO } else { "jdbsevilla30/crewdesk" }),
   [string]$Ref = "main",
   [string]$Zip = "",
   [string]$HerdrHome = $(if ($env:HERDR_APP_HOME) { $env:HERDR_APP_HOME } else { Join-Path $HOME ".config\herdr-app" })

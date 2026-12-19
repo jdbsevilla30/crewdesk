@@ -22,6 +22,7 @@ import { frame, stop } from "./ui.js";
 import { tr, look } from "./theme.js";
 import { ago } from "./model.js";
 import { readSecret, hasSecret, secretsSupported } from "./secrets.js";
+import { demoOn } from "./demo.js";
 
 export const READINGS = "crewdesk.usage.readings"; // { machines: { "<name>"|"": probe }, deepseek, at }
 export const PREFS = "crewdesk.usage";             // { hidden: { codex: true }, budget: 20, high: 31.5 }
@@ -146,6 +147,7 @@ async function deepseek(view, force) {
 // One fresh reading of everything; the strip calls it every minute and when poked
 export async function collectUsage(view, force = false) {
   if (checking() || view.collecting) return;
+  if (demoOn()) { setShared(READINGS, demoReadings()); return; }
   view.collecting = true;
   try {
     const names = [null, ...machines().filter((m) => m.name && m.layout === "ready").map((m) => m.name)];
@@ -204,6 +206,20 @@ function windowNames(minutes, fallback) {
 export const machineLabel = (m) => (m ? m : "this PC");
 const money = (n, cur) => (cur === "USD" ? `$${n.toFixed(2)}` : cur === "CNY" ? `¥${n.toFixed(2)}` : `${n.toFixed(2)} ${cur}`);
 
+// Demo mode (demo.js): sample limits and a sample balance instead of this computer's
+function demoReadings() {
+  const now = Date.now(), at = now, iso = (min) => new Date(now + min * 60000).toISOString();
+  return {
+    machines: { "": {
+      hasClaude: true, codexPresent: true, at,
+      claude: { five_hour: { used: 38, resets_at: iso(134) }, seven_day: { used: 61, resets_at: iso(3 * 1440 + 200) }, at },
+      codex: { primary: { used: 22, minutes: 300, resets_at: iso(251) }, secondary: { used: 47, minutes: 10080, resets_at: iso(5 * 1440) }, at },
+    } },
+    deepseek: { connected: true, balance: 7.42, currency: "USD", available: true, at },
+    at,
+  };
+}
+
 // The rows, in a fixed order. Each: { id, name, icon, found, windows: [{ short, long, w }] | money, at, machine, hidden }
 export function usageRows({ all = false } = {}) {
   const r = shared(READINGS);
@@ -245,7 +261,7 @@ export function usageRows({ all = false } = {}) {
 
   const ds = r?.deepseek;
   const p = usagePrefs();
-  const full = p.budget > 0 ? p.budget : p.high > 0 ? p.high : null;
+  const full = p.budget > 0 ? p.budget : demoOn() ? 10 : p.high > 0 ? p.high : null;
   rows.push({
     id: "deepseek", name: "DeepSeek", icon: null,
     found: Boolean(ds?.connected),
@@ -300,7 +316,7 @@ function compact(t, row) {
   return el.children(row.windows.map((x, i) => h_flex().id(`cd-usage-${row.id}-${i}`).flex_1().min_w(0).gap(3).items_center()
     .child(div().flex_none().text_size(10).text_color(t.dim).child(x.short))
     .child(track(t, `cd-usage-${row.id}-${i}`, x.w?.left, i === 0 ? (x.w ? SESSION_COLOR(x.w.left) : t.dim) : WEEK_COLOR, x.w && x.w.left <= (i === 0 ? 20 : 10), 7))
-    .child(div().w(26).flex_none().text_size(11).text_color(x.w ? t.foreground : t.dim).child(x.w ? `${x.w.left}%` : "??"))));
+    .child(div().w(32).flex_none().text_size(11).text_color(x.w ? t.foreground : t.dim).child(x.w ? `${x.w.left}%` : "??"))));
 }
 
 function tipFor(row, now) {

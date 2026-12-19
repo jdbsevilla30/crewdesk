@@ -11,7 +11,7 @@ machine. Themes reword and restyle it through one shared-state entry, without to
 - **board** (any block; 360–900px wide): header "LINEAR", the board's name, ↻, Board/Stage, Source, Workflow, ⚙
   (Accept setup), ×. Groups (the workspace's status columns in Linear's order, or Stage: IN PROGRESS / IN REVIEW /
   TO DO / DONE) fold on click. Cards: priority word, ID, status picker ▾, age, title, Accept, assignee picker ▾,
-  labels, due date, "Agent" chips of the agents working on it. Before a key: Connect Linear / I've connected.
+  labels, due date, "Agent" chips of the agents working on it. Before a key: Connect Linear / I've connected / Try with sample tickets (demo mode: sample tickets, people and usage; nothing sent anywhere, no saved key used; the header shows Leave demo instead of Source).
 - **needs**: header "NEEDS YOU n", a card per waiting agent (picture, space › tab, wait time, its reason), then
   "When someone new needs you": Switch to this tab, Play sounds (Chime / Alert / Herdr's / Upload… for waiting;
   Success / Rising / Herdr's / Upload… for finished), Discord (Connect / Test / Disconnect, include the reason,
