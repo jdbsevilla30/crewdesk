@@ -1,4 +1,4 @@
-﻿<#
+<#
   Crewdesk installer for Windows. One line, in PowerShell:
     irm https://raw.githubusercontent.com/jdbsevilla30/crewdesk/main/install.ps1 | iex
   It downloads Crewdesk, puts mods/crewdesk into your Herdr home and checks it. An existing copy is kept aside in
