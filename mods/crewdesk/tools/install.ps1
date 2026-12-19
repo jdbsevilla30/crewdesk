@@ -28,6 +28,7 @@ try {
   $mods = Join-Path $HerdrHome "mods"
   New-Item -ItemType Directory -Force $mods | Out-Null
   $dest = Join-Path $mods "crewdesk"
+  $fresh = -not (Test-Path $dest)
   if (Test-Path $dest) {
     # outside mods/, so Herdr doesn't load the old copy as a second mod
     $bakDir = Join-Path $HerdrHome "crewdesk-backups"
@@ -43,10 +44,53 @@ try {
     $out = & $herdr.Source check $dest 2>&1 | Out-String
     Write-Host $out.Trim()
   } else { Write-Host "(herdr-app isn't on PATH, so the check was skipped; Herdr will load it anyway.)" }
+  # Read-only: what this machine already has, so the agent (and you) can pick only the features you need.
   Write-Host ""
-  Write-Host "Next: in Herdr, ask your AI agent:" -ForegroundColor Yellow
-  Write-Host '  Add Crewdesk to my layout. Follow mods/crewdesk/INTEGRATION.md.'
-  Write-Host "Then connect your own Linear key and Discord webhook from its panels."
+  Write-Host "Already on this machine (nothing was changed):" -ForegroundColor Yellow
+  try {
+    foreach ($t in "git", "node", "claude", "codex") {
+      $c = Get-Command $t -ErrorAction SilentlyContinue
+      Write-Host ("  {0,-8} {1}" -f $t, $(if ($c) { "found" } else { "not found" }))
+    }
+    if (Test-Path (Join-Path $HOME ".codex\sessions")) { Write-Host "  Codex session logs found (Usage reads them, no setup)" }
+    $cs = Join-Path $HOME ".claude\settings.json"
+    if ((Test-Path $cs) -and ((Get-Content -Raw $cs) -match '"statusLine"') -and ((Get-Content -Raw $cs) -notmatch 'usage-statusline')) {
+      Write-Host "  Claude Code already has a status line: Usage's Set up will leave it alone"
+    }
+    $keys = Join-Path $HerdrHome "keys.json"
+    if (Test-Path $keys) {
+      $m = [regex]::Matches((Get-Content -Raw $keys), '"ctrl-shift-a"\s*:\s*"([^"]*)"') | Where-Object { $_.Groups[1].Value -ne "mod.open:crewdesk" }
+      if ($m) { Write-Host "  Ctrl+Shift+A is taken ($($m[0].Groups[1].Value)): pick another key for the command window" }
+    }
+    $others = Get-ChildItem $mods -Directory | Where-Object { $_.Name -ne "crewdesk" }
+    foreach ($o in $others) {
+      $hits = @()
+      $txt = (Get-ChildItem $o.FullName -Recurse -File -Include *.js, *.json, *.md -ErrorAction SilentlyContinue | Get-Content -Raw -ErrorAction SilentlyContinue) -join "`n"
+      if ($txt -match 'api\.linear\.app') { $hits += "ticket board" }
+      if ($txt -match 'discord(app)?\.com/api/webhooks') { $hits += "Discord alerts" }
+      if ($txt -match 'rate_limits|usage\.json') { $hits += "usage" }
+      if ($o.Name -eq "worktree") { $hits += "worktrees (Herdr's)" }
+      if ($o.Name -eq "wayfarer") { $hits += "most of Crewdesk (it came from Wayfarer)" }
+      if ($hits) { Write-Host "  mods/$($o.Name) already has: $($hits -join ', ')" }
+    }
+    $placed = Get-ChildItem (Join-Path $HerdrHome "layouts") -File -Filter *.json -ErrorAction SilentlyContinue | Where-Object { (Get-Content -Raw $_.FullName) -match '"mod"\s*:\s*"crewdesk"' }
+    if ($placed) { Write-Host "  Crewdesk panels already in: $(($placed | ForEach-Object { $_.Name }) -join ', ')" }
+  } catch { Write-Host "  (couldn't finish the check: $($_.Exception.Message))" }
+  Write-Host ""
+  # a first install: open Crewdesk's setup window in Herdr (pick features there; it asks before changing anything)
+  $opened = $false
+  if ($fresh -and $herdr) {
+    Start-Sleep -Seconds 2
+    & $herdr.Source do mod.open:crewdesk *> $null
+    $opened = ($LASTEXITCODE -eq 0)
+  }
+  if ($opened) {
+    Write-Host "Crewdesk's setup is open in Herdr: tick what you want, then Install selected." -ForegroundColor Yellow
+  } else {
+    Write-Host "Next: in Herdr, run mod.open:crewdesk from the command palette (or press Ctrl+Shift+A) for the setup," -ForegroundColor Yellow
+    Write-Host "or ask your AI agent:  Add Crewdesk to my layout. Follow mods/crewdesk/INTEGRATION.md."
+  }
+  Write-Host "Linear, Discord and DeepSeek keys are connected later, from the panels."
 } finally {
   Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 }

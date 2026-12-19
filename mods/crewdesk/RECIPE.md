@@ -23,6 +23,11 @@ machine. Themes reword and restyle it through one shared-state entry, without to
 - **tabs**: header "AGENTS BY TAB", sort (Urgent / Recent / A–Z / Space), Active / All; a card per tab with its
   agents, sub-agents and time; empty tabs last as "???" with Dismiss and Close tab (two-step).
 - Dialogs: command (500×340, no Herdr frame), accept-setup, accept-pick, accept-wt, accept-folder, newspace popup.
+- **setup** (640×660, modal): "Set up Crewdesk", a card per feature (Linear board + Accept, Needs you, Usage limits,
+  Agents by tab, Command window key): tick box (none ticked), status badge (Missing / Partial / You have this /
+  Conflict / Already added), Needs, Found, a recommendation; Usage can add "Also set up Claude's status line". A push
+  button (accent face, 6px darker bottom edge that sinks to 2px when pressed) "Install selected (n)" → a numbered list
+  of every change → "Back" / "Yes, install" → a ✓/✕ log, next steps, and "Switch to <copy>" when a copy was made.
 - Look: plain 6px-rounded 1px cards in theme colours; agent pictures are the program's icon on its tile; state marks
   ● working, ! needs you, ✓ done, ✕ error, ○ idle, never moving unless a theme asks for motion.
 
@@ -60,13 +65,20 @@ machine. Themes reword and restyle it through one shared-state entry, without to
 - Set up (usage-setup): `node -e <statusline-install.js> <usage-statusline.js as base64>` on that machine, after a
   second click: writes `~/.crewdesk/usage-statusline.js`, sets `statusLine` only if none (or a Crewdesk one) is set,
   keeps `settings.json.before-crewdesk`; prints OK / HAS_OTHER / UNREADABLE / ERROR.
-- Keys: `mod.open:crewdesk` opens the command window on the first agent that needs you (again: closes it).
+- Keys: `mod.open:crewdesk` opens the command window on the first agent that needs you (again: closes it). The first
+  time, with no Crewdesk part in the layout, no `crewdesk.setup` and nobody waiting, it opens setup instead.
+- Setup detects (read-only): `git`/`node --version`, knownAgents (Claude, Codex), `~/.claude/settings.json` statusLine,
+  `keys.json`, and every other mod's .js/.json for `api.linear.app`, Discord webhooks and `rate_limits`/`usage.json`
+  (PowerShell or sh). Install: `layout.set` on a personal layout (the tab block's row's panel stack gets the parts, else
+  a 380px column after the tab block, else the tab block is wrapped in a row); Herdr's `main`/`terminals`/`win98` get
+  `layouts/<name>-crewdesk.json` written instead; keys.json written with its BOM and line endings kept; status line by
+  statusline-install.js. Writes `crewdesk.setup`.
 
 ## Built from
 
 - `mods/crewdesk/main.js` routes `props.part` (no props: the next waiting agent) and runs the engine. Modules:
   `board.js`, `linearconfig.js`, `accept.js`, `acceptwt.js`, `folders.js`, `needs.js`, `usage.js`, `tabs.js`,
-  `command.js`, `newspace.js`, `secrets.js`, `model.js` (`crew()`: the agent model), `theme.js` (`tr`, `word`,
+  `command.js`, `newspace.js`, `setup.js`, `secrets.js`, `model.js` (`crew()`: the agent model), `theme.js` (`tr`, `word`,
   `look`, `agentInfo`, `notes`), `ui.js` (frame, crest, pip).
 - `mod.json`: `{"place":"none","title":"Crewdesk","overlay":{"width":500,"height":340}}`.
 - Herdr API: agents, terminals, spaces, panes, machines, layout, shared/setShared, run (`tab.new`, `space.new`,

@@ -11,6 +11,7 @@ import { tr } from "./theme.js";
 import { ago } from "./model.js";
 import { READINGS, POKE, usageRows, usagePrefs, saveUsagePrefs, machineLabel, toolText, b64, utf8, until } from "./usage.js";
 import { connectSecret, forgetSecret, secretsSupported } from "./secrets.js";
+import { openSetup } from "./setup.js";
 
 const button = (t, id, label, tip, act, gold = false) => div().id(id).px(8).h(24).flex().flex_none().items_center().rounded(3).cursor_pointer()
   .border(2).border_color(gold ? t.input : t.border).bg(gold ? t.selected : t.popover).text_size(12).text_color(gold ? t.foreground : t.muted)
@@ -28,7 +29,7 @@ export function usageSetupInit(view) {
   if (!checking()) poke();
 }
 
-async function installStatusLine(view, m) {
+export async function installStatusLine(view, m) {
   const st = (view.setup[m] = { busy: true });
   try {
     const installer = await toolText(view, "statusline-install.js");
@@ -129,6 +130,7 @@ export function usageSetupWindow(view, t) {
   return v_flex().id("us-root").size_full().bg(t.popover).p(12).gap(8)
     .child(h_flex().items_center().gap(8)
       .child(div().flex_1().text_size(14).text_color(t.foreground).child(tr("Usage limits")))
+      .child(button(t, "us-features", "Choose features…", "Crewdesk's setup: pick which panels and keys to add", () => { closeOverlay(props().overlay); openSetup(); }))
       .child(button(t, "us-close", "Close", "", () => closeOverlay(props().overlay))))
     .child(div().text_size(12).text_color(t.muted).child("Rows appear by themselves for the AI tools Crewdesk finds, and stay away for the ones it doesn't."))
     .child(v_flex().id("us-scroll").flex_1().min_h(0).gap(8).overflow_y_scrollbar()
