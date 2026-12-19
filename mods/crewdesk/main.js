@@ -10,13 +10,14 @@
 //     command        an agent that needs you: why, its screen, Respond/Peek/Zoom/Pin/Later    props { address }
 //     accept-setup / accept-pick / accept-wt / accept-folder    starting work on a ticket             accept*.js, folders.js
 //     newspace       a new space on this computer or an SSH machine (popup)
+//     setup          first-time setup: detect what you have, pick features, confirm, install       setup.js
 //   no props (keys.json "ctrl-shift-a": "mod.open:crewdesk"): the command window for the next agent that needs you
 //
 // Background duties (the Needs-you watcher: open the panel, post to Discord; moving settings saved by Wayfarer) run in
 // exactly one copy: the panels elect a leader through shared "crewdesk.engine". So a layout needs at least one Crewdesk
 // panel for alerts to fire; the small "usage" strip is enough. Themes dress Crewdesk through theme.js, never its code.
 import { View, div } from "gpui-kit";
-import { props, theme, shared, setShared, checking, appHome, readTextFile, writeTextFile } from "herdr";
+import { props, theme, shared, setShared, checking, appHome, readTextFile, writeTextFile, closeOverlay } from "herdr";
 import { contractsInit, contractsPanel } from "./board.js";
 import { needsInit, needsPanel, watchNeeds } from "./needs.js";
 import { usageInit, usageBars } from "./usage.js";
@@ -28,6 +29,8 @@ import { acceptWtInit, acceptWtWindow } from "./acceptwt.js";
 import { acceptFolderInit, acceptFolderWindow } from "./folders.js";
 import { newSpaceMenu } from "./newspace.js";
 import { adoptLegacyKeys } from "./secrets.js";
+import { featuresInit, featuresWindow, openSetup, needsFirstSetup, markSetupSeen } from "./setup.js";
+import { crew } from "./model.js";
 
 const PANELS = new Set(["board", "needs", "usage", "tabs"]);
 const ENGINE = "crewdesk.engine";          // { id, at }: the copy doing background duties
@@ -60,7 +63,14 @@ const partOf = () => props()?.part ?? (props()?.address ? "command" : "next");
 
 export default class Crewdesk extends View {
   init(_props, cx) {
-    const part = partOf();
+    let part = partOf();
+    // the first mod.open:crewdesk (the installers, Ctrl+Shift+A) with nothing set up and nobody waiting: setup instead
+    if (part === "next" && !checking() && needsFirstSetup() && !crew().flatMap((h) => [h, ...h.kids]).some((h) => h.state === "blocked")) {
+      part = "first-run";
+      markSetupSeen();
+      const self = props()?.overlay;
+      cx.spawn(async () => { if (self) closeOverlay(self); openSetup(); });
+    }
     this.part = part;
     if (part === "board") contractsInit(this, cx);
     else if (part === "needs") needsInit(this, cx);
@@ -71,6 +81,7 @@ export default class Crewdesk extends View {
     else if (part === "accept-pick") pickInit(this);
     else if (part === "accept-wt") acceptWtInit(this, cx);
     else if (part === "accept-folder") acceptFolderInit(this, cx);
+    else if (part === "setup") featuresInit(this, cx);
 
     // the engine: panels take turns being the one copy that does background duties
     if (PANELS.has(part) && !checking()) {
@@ -106,6 +117,7 @@ export default class Crewdesk extends View {
       case "accept-wt": return acceptWtWindow(this, t);
       case "accept-folder": return acceptFolderWindow(this, t, launchIn, permissionRow, acceptConfig().permission);
       case "newspace": return newSpaceMenu(this, t);
+      case "setup": return featuresWindow(this, t);
       default: return div();
     }
   }

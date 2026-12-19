@@ -6,6 +6,8 @@ This guide is for developers and AI agents adding Crewdesk's features to an exis
 
 These rules come first and apply to every integration. If you are an AI agent, follow them literally.
 
+0. **On a first-time setup, follow [First-time setup](#first-time-setup-install-only-what-you-want)**: detect what is
+   already there, then let the person pick features. Rules 1–8 apply throughout.
 1. **Audit the target before changing anything.** Read the target theme's layout files, mods, `keys.json` and its
    own docs (RECIPE.md, README). List its existing features.
 2. **Classify each Crewdesk feature** against what the target already has:
@@ -28,6 +30,67 @@ These rules come first and apply to every integration. If you are an AI agent, f
    editing Crewdesk, and keep the target's keys unless the user agrees to a change.
 8. After integrating, run `herdr-app check` on every mod you touched and on Crewdesk, try the layout live, and tell
    the user exactly what changed and how to undo it.
+
+## First-time setup: install only what you want
+
+Crewdesk installs as one mod folder, but nothing in it runs until you place it: a feature with no panel or dialog
+in the layout uses no network, no keys and no background time. Each feature's outside dependencies (a Linear key,
+a Discord webhook, Node.js, Git, Claude Code's status line) are needed only by that feature and are never installed or
+changed unless the person picks it. So a first-time setup is a choice of features, not an all-or-nothing install.
+
+### Step 1: detect what is already there
+
+Before offering anything, check this machine (and, for Usage and worktrees, each SSH machine the person uses). Read
+only; change nothing in this step.
+
+| Check | How | What it means |
+|---|---|---|
+| Crewdesk already placed | `layouts/*.json` (not `layouts/.state/`) containing `"mod": "crewdesk"` | Already set up: offer only what's missing |
+| Another ticket board | other mods' code or docs mentioning `api.linear.app`, Linear, Jira, GitHub issues | **Board** overlaps |
+| Herdr's `worktree` mod, or a theme's own "start on ticket" | `mods/worktree`, layout blocks or keys using it | **Accept → worktree** overlaps |
+| Another attention / alert panel | mods listing agents in the `blocked` state, Discord or webhook code, Herdr `settings.json` `sounds` | **Needs you** overlaps; two alerting panels mean doubled alerts |
+| Another agent list | the theme's own agents/party/tabs panel | **Agents by tab** and **Command window** overlap |
+| A usage or limits widget | mods reading `usage.json`, `rate_limits`, `~/.codex/sessions` | **Usage** overlaps |
+| A Claude Code status line | `statusLine` in `~/.claude/settings.json` | Usage's **Set up** won't replace it (it reports `HAS_OTHER`); ask before combining |
+| Ctrl+Shift+A (or the key you'd suggest) | `keys.json`, every section | Already bound: propose a free key instead, never rebind silently |
+| Wayfarer | `mods/wayfarer` | Crewdesk was extracted from it: most features overlap one for one |
+| Tools | `git --version`, `node --version`, `claude`, `codex` on PATH; `~/.codex/sessions` | Worktrees need Git; Claude usage needs Node.js; rows for missing services stay hidden |
+| Credential store | Windows or not | Linear, Discord and DeepSeek keys can be saved on Windows only for now |
+
+### Step 2: show the person one table and let them pick
+
+One row per Crewdesk feature: what it needs, what you found, and its status (**Missing**, **Partial**,
+**Equivalent or better**, **Conflict**) with a recommendation from rule 5 (Retain / Extend / Merge / Replace).
+Pre-select nothing. Example:
+
+| Feature | Needs | Found | Status | Recommend |
+|---|---|---|---|---|
+| Linear board + Accept | Linear key; Git for worktrees | Git 2.47; no other board | Missing | Adopt |
+| Needs you | Discord webhook (optional) | Wayfarer's party list alerts on waits | Equivalent | Retain Wayfarer's, or Replace (one, not both) |
+| Usage | Node.js for Claude; nothing for Codex | Node 22; status line set by another tool | Partial | Adopt Codex/DeepSeek rows; leave the status line alone |
+| Command window key | a free key | Ctrl+Shift+A → `wayfarer.attention` | Conflict | Keep yours; offer Ctrl+Shift+N |
+
+### Step 3: add only what was picked
+
+- Place only the chosen panels; register only the chosen keys. Skip a feature's dependency when the feature is skipped.
+- Install outside software (Node.js, Git) or change `~/.claude/settings.json` only when the person asks, after saying
+  what will change.
+- Never run two implementations of the same alerting feature at once (doubled sounds and Discord posts).
+- Afterwards, list what was added, what was left alone because the person already had it, and how to undo each.
+
+Features picked later need no reinstall: placing a panel is enough.
+
+### The setup window (no agent needed)
+
+People without an agent get the same three steps from Crewdesk's own `setup` dialog (`setup.js`): it opens after a
+fresh install, on the first `mod.open:crewdesk` while nothing is placed and nobody is waiting, and from the usage
+settings (**Choose features…**). It detects (read-only), shows a card per feature with its status and nothing
+ticked, and its **Install selected** button lists every change before **Yes, install**. Panels join a panel stack
+already beside the tab area, else a new column beside it; Herdr's read-only layouts (`main`, `terminals`, `win98`)
+get a copy, `<name>-crewdesk`, with a Switch button at the end. The key goes into `keys.json`'s `global` only if free
+(Ctrl+Shift+A, else the first free of Ctrl+Shift+Y/J/U/I); a `keys.json` that isn't plain JSON is left alone. The
+choice is kept in shared `crewdesk.setup`. An agent doing a setup can open it for the person instead of editing files:
+`openOverlay({ mod: "crewdesk", kind: "dialog", width: 640, height: 660, props: { part: "setup" } })`.
 
 ## How Crewdesk fits a theme
 
@@ -53,6 +116,7 @@ From any mod, `openOverlay({ mod: "crewdesk", ... })`:
 | `command` | dialog, `frame: "none"` | 500×340 | `{ address }` | an agent that needs you |
 | (none) | via `mod.open:crewdesk` | 500×340 (mod.json) | — | the next agent that needs you |
 | `newspace` | popup | 280×260 | — | new space on a machine |
+| `setup` | dialog | 640×660 | — | first-time setup: detect, pick features, confirm, install |
 | `accept-setup` | dialog | 560×620 | `{ issue? }` | Accept's setup |
 | `accept-pick` | dialog | 420×560 | `{ issue, permission? }` | choose a space and permissions |
 | `accept-wt` | dialog | 580×640 | `{ issue, space? \| machine?, permission? }` | start in a new worktree |
@@ -75,6 +139,7 @@ Read-only for themes unless noted. Keys are stable within a major version.
 | `crewdesk.accept` / `.accept.repo` / `.accept.wtroot` | Accept's settings and per-machine memory |
 | `crewdesk.alerts` | Needs-you settings (auto-show, ping, mentions, reason, custom sounds) |
 | `crewdesk.tabs.filter` / `.sort` / `.hidden` | the Tabs panel's view |
+| `crewdesk.setup` | `{ at, picked, layout }`: the setup window's last run (its absence opens setup on the first `mod.open`) |
 | `crewdesk.themes` | **written by themes**: see below |
 
 Usage readings, from every connected machine, are in `crewdesk.usage.readings`:

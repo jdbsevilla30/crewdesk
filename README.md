@@ -50,6 +50,31 @@ Follow its INTEGRATION.md.
 The agent downloads it, checks your current theme, lists what Crewdesk would add, asks which features you want, and
 adds only those.
 
+### First-time setup: pick only what you want
+
+Crewdesk is one mod folder, but you don't have to use all of it. A feature does nothing until its panel or dialog is
+in your layout, and each one's dependencies are needed only if you pick it:
+
+| If you want… | You'll need | Skip it and you skip |
+|---|---|---|
+| Linear board + Accept | a Linear API key; Git for worktrees | the key, the Linear calls |
+| Needs you | nothing (Discord webhook optional) | the alerts and sounds |
+| Usage | Node.js for Claude's row; nothing for Codex; a key for DeepSeek | the status-line change, the probes |
+| Agents by tab, Command window, New space | nothing | — |
+
+**The setup window.** A fresh install opens it in Herdr (later: the usage strip's settings › **Choose
+features…**, or `mod.open:crewdesk` in the command palette). It checks this PC first, shows a card per feature with
+what it found and a tick box (nothing ticked for you), and a big **Install selected** button. That button lists every
+change and asks **Yes, install** before it touches anything: panels go into your layout's own side panel if it has
+one, or a column beside your tabs (Herdr's read-only layouts get your own copy instead); the command-window key is
+added only if it's free; Claude's status line only if you tick it and have none.
+
+With an AI agent instead, it first **detects what you already have**: another ticket board, an alert panel, a usage widget,
+Herdr's worktree mod, a Claude Code status line, a key already bound to Ctrl+Shift+A, Git and Node.js on each
+machine. It marks each feature as missing, partial, already covered or conflicting, and recommends keeping yours
+where yours is as good. Nothing is pre-selected, existing setups are never overwritten without your OK, and you can
+add more features later just by placing their panels. Details: [INTEGRATION.md](INTEGRATION.md#first-time-setup-install-only-what-you-want).
+
 **Or one command, then the agent for the layout:**
 
 Windows (PowerShell):
@@ -64,8 +89,11 @@ macOS / Linux:
 curl -fsSL https://raw.githubusercontent.com/jdbsevilla30/crewdesk/main/install.sh | sh
 ```
 
-It puts `mods/crewdesk` in your Herdr home and checks it. An existing copy is moved to `crewdesk-backups/` (next to
-`mods/`), and nothing else is touched. Then ask your agent: *"Add Crewdesk to my layout. Follow mods/crewdesk/INTEGRATION.md."*
+It puts `mods/crewdesk` in your Herdr home and checks it, then lists what it found already on this machine (Git,
+Node.js, Claude Code, Codex, an existing status line, other boards or alert panels, a taken Ctrl+Shift+A). On a first
+install it opens the setup window in Herdr, where you pick features. An existing copy is moved to
+`crewdesk-backups/` (next to `mods/`), and nothing else is touched. Prefer an agent? Ask it: *"Add Crewdesk to my
+layout. Follow mods/crewdesk/INTEGRATION.md."*
 
 **Or by hand:** copy `mods/crewdesk/` into `~/.config/herdr-app/mods/`, run `herdr-app check` on it, and add panels
 (next section). Herdr's own layouts are read-only: clone one first (`herdr-app do layout.clone '{"name":"main","as":"my-layout"}'`).

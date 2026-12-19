@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Pick only what you want at first-time setup.** README and INTEGRATION.md now have a first-time setup: the agent
+  first detects what you already have (other boards, alert panels, usage widgets, Herdr's worktree mod, a Claude Code
+  status line, a taken Ctrl+Shift+A, Git and Node.js), marks each feature missing / partial / covered / conflicting,
+  pre-selects nothing and adds only the features you pick, with only their dependencies.
+- **A setup window with an Install button.** A fresh install opens it in Herdr; later it's under the usage settings
+  (Choose features…). It checks this PC, shows a card per feature with what it found, nothing ticked, and a push
+  button that lists every change and asks before installing. Herdr's read-only layouts get your own copy.
+- The installers list what they found already on the machine (read-only), and open the setup window on a first
+  install.
+
 ## 1.0.0 (2026-12-20)
 
 First public release.
