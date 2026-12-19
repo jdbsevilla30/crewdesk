@@ -1,0 +1,121 @@
+# Crewdesk
+
+Agent and ticket tooling for any [Herdr](https://herdr.dev) layout: a Linear board you can work from, one-click
+"Accept" that starts an agent on a ticket (in a fresh git worktree if you like), a Needs-you panel with sounds and
+Discord alerts, Claude usage-limit bars, an agents-by-tab overview and a triage window for agents waiting on you.
+
+Crewdesk has no look of its own beyond your theme's colours. Every feature is a separate panel or dialog you can adopt
+alone, and a theme can reword, restyle and add avatars to it without touching its code.
+
+> **Integrating Crewdesk into an existing theme?** Read [INTEGRATION.md](INTEGRATION.md) first. It is mandatory for
+> developers and AI agents: audit the target theme, present the features, and ask before changing anything.
+
+## Features
+
+| Feature | How you add it | What it needs |
+|---|---|---|
+| **Linear board**: tickets from any view, project, team or My-issues URL; your workflow's own columns or four stages; status and assignee changes; "taken by" the agents working on a ticket; label filters; per-status stage mapping | panel `board` | A Linear personal API key (Connect, in the panel) |
+| **Accept**: start an agent on a ticket in a space, a new worktree (repo, branch, base branch, folder, on any SSH machine) or a folder; templates for the first message and tab name; per-session permissions (Ask first / Auto-accept edits / YOLO) | the board's Accept button, or the `accept-*` dialogs | Git on the machine for worktrees |
+| **Needs you**: every agent waiting on you; brings itself on screen when a new one starts waiting; alert sounds (4 originals, Herdr's or your own MP3); Discord webhook alerts with @mentions | panel `needs` | A Discord webhook (optional) |
+| **Usage**: a row per AI service it finds, on this PC and your SSH machines: Claude's and Codex's 5-hour and weekly limits with reset times, DeepSeek's balance; rows hide themselves when a service isn't there | panel `usage` (click it for settings) | Claude: its status line (one click per machine). Codex: nothing. DeepSeek: an API key (Connect) |
+| **Agents by tab**: every tab with its agents and sub-agents, sortable, empty tabs dismissable or closable | panel `tabs` | — |
+| **Command window**: why an agent is waiting, the bottom of its screen, Respond / Peek / Zoom / Pin / Later | dialog `command`, or a key (`mod.open:crewdesk`) | — |
+| **New space on…**: this computer or any SSH machine Herdr knows | popup `newspace` | — |
+
+All credentials stay on the PC running the Herdr window (Windows DPAPI-encrypted, never on SSH machines). Spaces on
+every machine are served from there, so remote machines need no keys.
+
+## Install
+
+**Easiest: ask Herdr's AI agent.** In any Herdr terminal running an agent, say:
+
+> Install the Herdr mod at https://github.com/OWNER/crewdesk and add it to my layout. Follow its INTEGRATION.md.
+
+The agent downloads it, checks your current theme, lists what Crewdesk would add, asks which features you want, and
+adds only those.
+
+**Or one command, then the agent for the layout:**
+
+- Windows (PowerShell): `$env:CREWDESK_REPO="OWNER/crewdesk"; irm https://raw.githubusercontent.com/OWNER/crewdesk/main/install.ps1 | iex`
+- macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/OWNER/crewdesk/main/install.sh | CREWDESK_REPO=OWNER/crewdesk sh`
+
+It puts `mods/crewdesk` in your Herdr home and checks it. An existing copy is moved to `crewdesk-backups/` (next to
+`mods/`), and nothing else is touched. Then ask your agent: *"Add Crewdesk to my layout. Follow mods/crewdesk/INTEGRATION.md."*
+
+**Or by hand:** copy `mods/crewdesk/` into `~/.config/herdr-app/mods/`, run `herdr-app check` on it, and add panels
+(next section). Herdr's own layouts are read-only: clone one first (`herdr-app do layout.clone '{"name":"main","as":"my-layout"}'`).
+
+Afterwards, connect your own Linear key and Discord webhook from the panels. Optional: merge `examples/keys.json`
+into your `keys.json` (Ctrl+Shift+A: the next agent that needs you).
+
+Requirements: Herdr 0.1.17 or later. The credential store (Linear key, Discord webhook) is Windows-only for now; the
+other features work everywhere. Usage bars read Claude Code's status line (claude.ai plans).
+
+## Add panels to a layout
+
+Each panel is a block:
+
+```json
+{ "id": "linear", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "board" } } }
+```
+
+`part` is `board`, `needs`, `usage` or `tabs`. They size to any block; `usage` fits in about 62px of height.
+See `examples/layout-snippets.json` for a right-hand panel stack with all four.
+
+**At least one Crewdesk panel must be in the layout** for background duties to run (Needs-you alerts and Discord
+posts). The panels elect one copy to do them, so several panels never double-post. The `usage` strip is a small,
+always-visible choice.
+
+Dialogs open from any mod:
+
+```js
+openOverlay({ mod: "crewdesk", kind: "dialog", width: 500, height: 340, frame: "none", props: { part: "command", address } });
+openOverlay({ mod: "crewdesk", kind: "popup", width: 280, height: 260, props: { part: "newspace" } });
+```
+
+## Configure
+
+Everything is set in the panels and saved per person in Herdr's shared state. Nothing is hardcoded to a workspace:
+
+- **Linear**: Connect (key), Source (any Linear URL), Board/Stage grouping, and **Workflow**: each status's stage
+  (or Linear's own status type by default), label Hide/Only filters, canceled tickets, how many done tickets to list.
+  Teams, statuses and labels come from the API.
+- **Accept**: the ⚙ on the board: agent (any installed one Herdr knows), where (remember per team, ask, current
+  space), checkout (same folder or worktree), default permissions, message and tab-name templates.
+- **Needs you**: auto-show, sounds, Discord (Connect, Test, Disconnect), include-the-reason, mentions.
+- **Usage**: click the strip. Each service shows whether it was found and where, with Show/Hide.
+  - *Claude* reports its limits only through Claude Code's status line. In the settings, **Set up** next to a machine
+    puts it there (on this PC or an SSH machine; it needs Node.js there, and changes `~/.claude/settings.json` only if
+    it has no status line yet, keeping a backup). By hand, with your own path:
+    ```json
+    "statusLine": { "type": "command", "command": "node <home>/.config/herdr-app/mods/crewdesk/tools/usage-statusline.js" }
+    ```
+  - *Codex* needs nothing: its own session logs (`~/.codex/sessions`) carry its limits. The row appears once Codex has
+    sent a message on any connected machine (installed but unused: listed in settings, no row).
+  - *DeepSeek* is pay as you go, so it shows your balance: **Connect** (a DeepSeek API key, saved like the Linear key;
+    used only for `GET /user/balance`). The bar is full at your budget, or at the balance after your last top-up.
+
+### Usage on SSH machines
+
+Agents running on another computer count too. About once a minute the strip runs a small read-only check
+(`tools/usage-probe.sh` or `usage-probe.ps1`) on this PC and every SSH machine Herdr is connected to, and shows the
+newest reading of each service: limits belong to your account, not to a machine. Codex there needs nothing. Claude
+there needs its status line on that machine (Set up, above). DeepSeek is read from this PC only.
+
+## Theming (optional)
+
+A theme dresses Crewdesk through one shared-state entry per layout. See [INTEGRATION.md](INTEGRATION.md#theme-hook):
+reword any visible text, ask for framed cards and motion, give agents names, subtitles and avatars, pin notes.
+
+## Files and data
+
+- `mods/crewdesk/`: the mod. `main.js` routes parts; `theme.js` is the theme hook; one module per feature.
+- `tools/`: Connect scripts (Linear, Discord, DeepSeek), the usage status line and its installer, the usage probes,
+  the sound generator, the installers.
+- Shared state: `crewdesk.*` keys (see INTEGRATION.md). Secrets: `%LOCALAPPDATA%\Crewdesk\`.
+- Settings saved by Wayfarer (the theme Crewdesk was extracted from) are adopted once, never overwritten.
+
+## License
+
+MIT (see LICENSE). A few helpers in `acceptwt.js` are adapted from Herdr's `worktree` mod (Apache-2.0,
+`licenses/Herdr-Apache-2.0.txt`). The sounds are original and generated by `tools/make-sounds.js`.

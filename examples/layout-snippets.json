@@ -1,0 +1,15 @@
+﻿{
+  "comment": "Crewdesk panels as a right-hand stack (add the stack inside your layout's work area). Toggle it with layout.show/layout.hide { id: \"crewdesk-panel\" } and switch tabs with layout.select { stack: \"crewdesk-body\", child: ... }.",
+  "panel": {
+    "id": "crewdesk-panel", "type": "column", "hidden": true, "size": { "px": 380 }, "min": 260, "max": 900,
+    "children": [
+      { "id": "crewdesk-body", "type": "stack", "active": "crewdesk-board", "header": "tabs",
+        "children": [
+          { "id": "crewdesk-board", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "board" } } },
+          { "id": "crewdesk-needs", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "needs" } } },
+          { "id": "crewdesk-tabs", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "tabs" } } }
+        ] }
+    ]
+  },
+  "usageStrip": { "id": "crewdesk-usage", "type": "block", "size": { "px": 62 }, "content": { "mod": "crewdesk", "props": { "part": "usage" } } }
+}
