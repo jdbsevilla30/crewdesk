@@ -6,6 +6,7 @@
 - **Close spaces without agents, from the command palette.** *Close spaces without agents* lists every space with no
   agent in any tab and closes them after one confirm (no second prompt per space). A Crewdesk panel has to be shown
   for it to answer.
+  `examples/keys.json` suggests Ctrl+Shift+Backspace for it.
 
 ### Removed
 - **The Agents by tab panel (`part: "tabs"`).** Herdr's own agents list in the sidebar covers it. Layouts that still

@@ -212,7 +212,8 @@ layout. Follow mods/crewdesk/INTEGRATION.md."*
 (next section). Herdr's own layouts are read-only: clone one first (`herdr-app do layout.clone '{"name":"main","as":"my-layout"}'`).
 
 Afterwards, connect your own Linear key and Discord webhook from the panels. Optional: merge `examples/keys.json`
-into your `keys.json` (Ctrl+Shift+A: the next agent that needs you).
+into your `keys.json` (Ctrl+Shift+A: the next agent that needs you; Ctrl+Shift+Backspace: close spaces
+without agents, while a Crewdesk panel is shown).
 
 **Just looking?** The board's **Try with sample tickets** shows Crewdesk with sample data (the screenshots above). In demo
 mode nothing is sent anywhere and no saved key is used; **Leave demo** goes back.

@@ -1,5 +1,6 @@
 ﻿{
   "global": {
-    "ctrl-shift-a": "mod.open:crewdesk"
+    "ctrl-shift-a": "mod.open:crewdesk",
+    "ctrl-shift-backspace": "crewdesk.close-empty-spaces"
   }
 }
