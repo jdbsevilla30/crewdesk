@@ -11,7 +11,6 @@
 //   connectSecret(name)  open the Connect tab on this PC (a space here, or a "Crewdesk setup" space made here)
 //   forgetSecret(name)   delete it (callers confirm first)
 //   ensureDataDir()      make %LOCALAPPDATA%\Crewdesk if it's missing; never touches what's in it
-//   adoptLegacyKeys()    copy keys saved by Wayfarer (before Crewdesk) if Crewdesk has none; never moves or overwrites
 // Names: "linear" (a Linear personal API key), "discord" (a Discord webhook URL), "deepseek" (a DeepSeek API key,
 // used only to read the balance).
 // Windows only for now (DPAPI): elsewhere secretsSupported() is false and the panels say so.
@@ -24,8 +23,6 @@ export const SECRETS = {
   discord: { file: "discord.key", script: "discord-connect.ps1", tab: "Connect Discord" },
   deepseek: { file: "deepseek.key", script: "deepseek-connect.ps1", tab: "Connect DeepSeek" },
 };
-// keys Wayfarer saved before Crewdesk existed (adoptLegacyKeys); DeepSeek came after
-const LEGACY_NAMES = ["linear", "discord"];
 
 export const secretsSupported = () => (win()?.platform ?? "windows") === "windows";
 export const dataDir = () => `${home()}\\AppData\\Local\\Crewdesk`;
@@ -39,17 +36,6 @@ export async function ensureDataDir() {
   const r = await exec("powershell", ["-NoProfile", "-NonInteractive", "-Command",
     `New-Item -ItemType Directory -Force -Path ${psq(dataDir())} | Out-Null`], { timeout: 15000 }).catch(() => null);
   return r?.code === 0;
-}
-
-export async function adoptLegacyKeys() {
-  if (!secretsSupported()) return;
-  const legacy = `${home()}\\AppData\\Local\\Wayfarer`;
-  for (const name of LEGACY_NAMES) {
-    const from = `${legacy}\\${SECRETS[name].file}`, to = keyFile(name);
-    const ps = `if ((Test-Path -LiteralPath ${psq(from)}) -and -not (Test-Path -LiteralPath ${psq(to)})) { ` +
-      `New-Item -ItemType Directory -Force -Path ${psq(dataDir())} | Out-Null; Copy-Item -LiteralPath ${psq(from)} -Destination ${psq(to)} }`;
-    await exec("powershell", ["-NoProfile", "-NonInteractive", "-Command", ps], { timeout: 15000 }).catch(() => {});
-  }
 }
 
 export async function hasSecret(name) {

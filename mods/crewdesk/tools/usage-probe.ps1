@@ -6,7 +6,7 @@
 $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
 $L = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME 'AppData\Local' }
-foreach ($f in @((Join-Path $L 'Crewdesk\usage.json'), (Join-Path $L 'Wayfarer\usage.json'))) {
+foreach ($f in @((Join-Path $L 'Crewdesk\usage.json'))) {
   if (Test-Path -LiteralPath $f) { 'CLAUDE ' + ((Get-Content -Raw -LiteralPath $f) -replace '\r?\n', '') }
 }
 if (Get-Command claude -ErrorAction SilentlyContinue) { 'HAS_CLAUDE' }

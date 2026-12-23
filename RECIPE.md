@@ -68,8 +68,6 @@ Left to right, as Herdr's `main` layout with two additions:
 - `sheet-tabs` remembers the panel per space but only Files or Changes: after a space switch the column hides when it
   showed the board. A new wait brings it back; so do Files / Changes and switching to the board with
   `layout.select { stack: "panel-body", child: "crewdesk-board" }` and `layout.show { id: "panel" }`.
-- Agents by tab (`part: "tabs"`) is left out: nothing in this layout would switch the stack to it. Add it to
-  `#panel-body` with a key that selects it if you want it.
 - The usage strip resizes its own block (`layout.resize`, 62px for one or two services, `27 + 16n + 3(n−1)` for n)
   only because it is a px-sized block inside a column: give it a weight or put it in a row and a third service is
   clipped.

@@ -2,7 +2,7 @@
 // it there as `node -e <this file> <usage-statusline.js, base64>`, only after you click it, and it:
 //   1. saves the status line script as ~/.crewdesk/usage-statusline.js
 //   2. points Claude Code's status line at it in ~/.claude/settings.json, but ONLY if no status line is set yet (or it is
-//      already a Crewdesk/Wayfarer one). Any other status line is left alone and reported. The old file is kept as
+//      already a Crewdesk one). Any other status line is left alone and reported. The old file is kept as
 //      settings.json.before-crewdesk.
 // Prints one line: OK | HAS_OTHER <command> | UNREADABLE | ERROR <message>
 const fs = require("fs"), p = require("path"), os = require("os");

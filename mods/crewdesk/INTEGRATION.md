@@ -49,11 +49,10 @@ only; change nothing in this step.
 | Another ticket board | other mods' code or docs mentioning `api.linear.app`, Linear, Jira, GitHub issues | **Board** overlaps |
 | Herdr's `worktree` mod, or a theme's own "start on ticket" | `mods/worktree`, layout blocks or keys using it | **Accept → worktree** overlaps |
 | Another attention / alert panel | mods listing agents in the `blocked` state, Discord or webhook code, Herdr `settings.json` `sounds` | **Needs you** overlaps; two alerting panels mean doubled alerts |
-| Another agent list | the theme's own agents/party/tabs panel | **Agents by tab** and **Command window** overlap |
+| Another agent list | the theme's own agents/party panel | **Command window** overlaps |
 | A usage or limits widget | mods reading `usage.json`, `rate_limits`, `~/.codex/sessions` | **Usage** overlaps |
 | A Claude Code status line | `statusLine` in `~/.claude/settings.json` | Usage's **Set up** won't replace it (it reports `HAS_OTHER`); ask before combining |
 | Ctrl+Shift+A (or the key you'd suggest) | `keys.json`, every section | Already bound: propose a free key instead, never rebind silently |
-| Wayfarer | `mods/wayfarer` | Crewdesk was extracted from it: most features overlap one for one |
 | Tools | `git --version`, `node --version`, `claude`, `codex` on PATH; `~/.codex/sessions` | Worktrees need Git; Claude usage needs Node.js; rows for missing services stay hidden |
 | Credential store | Windows or not | Linear, Discord and DeepSeek keys can be saved on Windows only for now |
 
@@ -66,9 +65,9 @@ Pre-select nothing. Example:
 | Feature | Needs | Found | Status | Recommend |
 |---|---|---|---|---|
 | Linear board + Accept | Linear key; Git for worktrees | Git 2.47; no other board | Missing | Adopt |
-| Needs you | Discord webhook (optional) | Wayfarer's party list alerts on waits | Equivalent | Retain Wayfarer's, or Replace (one, not both) |
+| Needs you | Discord webhook (optional) | the theme's party list alerts on waits | Equivalent | Retain the theme's, or Replace (one, not both) |
 | Usage | Node.js for Claude; nothing for Codex | Node 22; status line set by another tool | Partial | Adopt Codex/DeepSeek rows; leave the status line alone |
-| Command window key | a free key | Ctrl+Shift+A → `wayfarer.attention` | Conflict | Keep yours; offer Ctrl+Shift+N |
+| Command window key | a free key | Ctrl+Shift+A → `mytheme.attention` | Conflict | Keep yours; offer Ctrl+Shift+N |
 
 ### Step 3: add only what was picked
 
@@ -99,7 +98,7 @@ integration points, from lightest to deepest. Each feature can be adopted on its
 
 ### 1. Place panels (no code)
 
-Add blocks to the layout: `{ "mod": "crewdesk", "props": { "part": "board" | "needs" | "usage" | "tabs" } }`.
+Add blocks to the layout: `{ "mod": "crewdesk", "props": { "part": "board" | "needs" | "usage" } }`.
 They draw with the theme's colours (`theme()`), so they fit without changes. Use the target's own containers: if it
 has a right-hand panel stack, add Crewdesk's parts as children of that stack, with ids that match its toolbar.
 
@@ -125,7 +124,7 @@ From any mod, `openOverlay({ mod: "crewdesk", ... })`:
 An `issue` is `{ identifier, title, url, description, branchName, team: { key, name } | null }`.
 
 A theme with its own agent list keeps its own ordering for "next agent that needs you": it finds the address itself
-and opens `command` with it. Wayfarer does this from its party list.
+and opens `command` with it.
 
 ### 3. Read Crewdesk's data (shared state)
 
@@ -138,7 +137,6 @@ Read-only for themes unless noted. Keys are stable within a major version.
 | `crewdesk.linear.source` / `.group` / `.folded` / `.prefs` | the board's source URL, grouping, folds, workflow choices |
 | `crewdesk.accept` / `.accept.repo` / `.accept.wtroot` | Accept's settings and per-machine memory |
 | `crewdesk.alerts` | Needs-you settings (auto-show, ping, mentions, reason, custom sounds) |
-| `crewdesk.tabs.filter` / `.sort` / `.hidden` | the Tabs panel's view |
 | `crewdesk.setup` | `{ at, picked, layout }`: the setup window's last run (its absence opens setup on the first `mod.open`) |
 | `crewdesk.themes` | **written by themes**: see below |
 
@@ -184,7 +182,6 @@ Layouts with no entry get Crewdesk's plain look. Different layouts can dress it 
 | Starting work on a ticket | worktree support, base-branch choice, remote machines, first-message templates, permission handling (Crewdesk strips permission-skipping flags unless the user picks YOLO for that session) |
 | Attention / alerts | how new waits are detected, duplicate-alert protection (Crewdesk: one elected copy), sounds, external alerts |
 | Usage | source of numbers (Crewdesk: Claude Code status line only) |
-| Agent lists | ordering, sub-agents, empty-tab handling |
 
 ## Known limits
 

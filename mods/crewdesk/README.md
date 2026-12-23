@@ -21,10 +21,10 @@ alone, and a theme can reword, restyle and add avatars to it without touching it
 
 ## Screenshots
 
-| Needs you | Command window | Agents by tab |
-|---|---|---|
-| ![Needs you: every agent waiting on you, with alert settings](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/needs-you.png) | ![The command window: why an agent is waiting and the bottom of its screen](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/command.png) | ![Agents by tab: every tab with its agents and what they're doing](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/tabs.png) |
-| Every agent waiting on you; it comes on screen when a new one starts waiting. Sounds and Discord alerts are optional. | Why an agent is waiting and the bottom of its screen: Respond, Peek, Zoom, Pin or Later. Ctrl+Shift+A opens it. | Every tab with its agents and sub-agents and what each is doing. |
+| Needs you | Command window |
+|---|---|
+| ![Needs you: every agent waiting on you, with alert settings](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/needs-you.png) | ![The command window: why an agent is waiting and the bottom of its screen](https://github.com/jdbsevilla30/crewdesk/raw/main/docs/screenshots/command.png) |
+| Every agent waiting on you; it comes on screen when a new one starts waiting. Sounds and Discord alerts are optional. | Why an agent is waiting and the bottom of its screen: Respond, Peek, Zoom, Pin or Later. Ctrl+Shift+A opens it. |
 
 ## From a Linear ticket to an agent at work, step by step
 
@@ -144,7 +144,7 @@ command window (Ctrl+Shift+A, or the key setup gave it) lets you **Respond**, **
 | **Accept**: start an agent on a ticket in a space, a new worktree (repo, branch, base branch, folder, on any SSH machine) or a folder; templates for the first message and tab name; per-session permissions (Ask first / Auto-accept edits / YOLO) | the board's Accept button, or the `accept-*` dialogs | Git on the machine for worktrees |
 | **Needs you**: every agent waiting on you; brings itself on screen when a new one starts waiting; alert sounds (4 originals, Herdr's or your own MP3); Discord webhook alerts with @mentions | panel `needs` | A Discord webhook (optional) |
 | **Usage**: a row per AI service it finds, on this PC and your SSH machines: Claude's and Codex's 5-hour and weekly limits with reset times, DeepSeek's balance; rows hide themselves when a service isn't there | panel `usage` (click it for settings) | Claude: its status line (one click per machine). Codex: nothing. DeepSeek: an API key (Connect) |
-| **Agents by tab**: every tab with its agents and sub-agents, sortable, empty tabs dismissable or closable | panel `tabs` | — |
+| **Close spaces without agents**: one list of every space with no agent in any tab, closed after one confirm | command palette: *Close spaces without agents* (needs a Crewdesk panel shown) | — |
 | **Command window**: why an agent is waiting, the bottom of its screen, Respond / Peek / Zoom / Pin / Later | dialog `command`, or a key (`mod.open:crewdesk`) | — |
 | **New space on…**: this computer or any SSH machine Herdr knows | popup `newspace` | — |
 
@@ -173,7 +173,7 @@ in your layout, and each one's dependencies are needed only if you pick it:
 | Linear board + Accept | a Linear API key; Git for worktrees | the key, the Linear calls |
 | Needs you | nothing (Discord webhook optional) | the alerts and sounds |
 | Usage | Node.js for Claude's row; nothing for Codex; a key for DeepSeek | the status-line change, the probes |
-| Agents by tab, Command window, New space | nothing | — |
+| Command window, New space, Close spaces without agents | nothing | — |
 
 **The setup window.** A fresh install opens it in Herdr (later: the usage strip's settings › **Choose
 features…**, or `mod.open:crewdesk` in the command palette). It checks this PC first, shows a card per feature with
@@ -229,8 +229,8 @@ Each panel is a block:
 { "id": "linear", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "board" } } }
 ```
 
-`part` is `board`, `needs`, `usage` or `tabs`. They size to any block; `usage` fits in about 62px of height.
-See `examples/layout-snippets.json` for a right-hand panel stack with all four.
+`part` is `board`, `needs` or `usage`. They size to any block; `usage` fits in about 62px of height.
+See `examples/layout-snippets.json` for a right-hand panel stack with all three.
 
 **At least one Crewdesk panel must be in the layout** for background duties to run (Needs-you alerts and Discord
 posts). The panels elect one copy to do them, so several panels never double-post. The `usage` strip is a small,
@@ -283,7 +283,6 @@ reword any visible text, ask for framed cards and motion, give agents names, sub
 - `tools/`: Connect scripts (Linear, Discord, DeepSeek), the usage status line and its installer, the usage probes,
   the sound generator, the installers.
 - Shared state: `crewdesk.*` keys (see INTEGRATION.md). Secrets: `%LOCALAPPDATA%\Crewdesk\`.
-- Settings saved by Wayfarer (the theme Crewdesk was extracted from) are adopted once, never overwritten.
 
 ## License
 

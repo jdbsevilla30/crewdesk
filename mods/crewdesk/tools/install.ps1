@@ -70,7 +70,6 @@ try {
       if ($txt -match 'discord(app)?\.com/api/webhooks') { $hits += "Discord alerts" }
       if ($txt -match 'rate_limits|usage\.json') { $hits += "usage" }
       if ($o.Name -eq "worktree") { $hits += "worktrees (Herdr's)" }
-      if ($o.Name -eq "wayfarer") { $hits += "most of Crewdesk (it came from Wayfarer)" }
       if ($hits) { Write-Host "  mods/$($o.Name) already has: $($hits -join ', ')" }
     }
     $placed = Get-ChildItem (Join-Path $HerdrHome "layouts") -File -Filter *.json -ErrorAction SilentlyContinue | Where-Object { (Get-Content -Raw $_.FullName) -match '"mod"\s*:\s*"crewdesk"' }

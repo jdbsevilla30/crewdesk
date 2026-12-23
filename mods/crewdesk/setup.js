@@ -1,6 +1,6 @@
 // First-time setup (dialog, part "setup"): pick only the features you want, after Crewdesk looks at what you already have.
 //   1. Detect (read-only): Git, Node.js, Claude Code, Codex; Claude's status line; keys.json; other mods that already show
-//      Linear tickets, send Discord alerts or show usage; Herdr's worktree mod; Wayfarer; Crewdesk parts already placed.
+//      Linear tickets, send Discord alerts or show usage; Herdr's worktree mod; Crewdesk parts already placed.
 //   2. A card per feature: what it needs, what was found, Missing / Partial / Covered / Conflict, a recommendation.
 //      Nothing is ticked for you.
 //   3. "Install selected" (a big push button) shows every change first; "Yes, install" makes them:
@@ -20,7 +20,7 @@ import { installStatusLine } from "./usagesetup.js";
 export const SETUP_KEY = "crewdesk.setup";                  // { at, picked: [...], layout }
 const SHIPPED = new Set(["main", "terminals", "win98"]);   // Herdr's own layouts: read-only, so we place into a copy
 const KEY_CHOICES = ["ctrl-shift-a", "ctrl-shift-y", "ctrl-shift-j", "ctrl-shift-u", "ctrl-shift-i"];
-const PANEL_PARTS = ["board", "needs", "tabs", "usage"];
+const PANEL_PARTS = ["board", "needs", "usage"];
 const isWindows = () => (win()?.platform ?? "windows") === "windows";
 const keyLabel = (k) => k.split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join("+");
 
@@ -119,30 +119,27 @@ function features(d, tree) {
   const inLayout = modsIn(tree);
   const withFlag = (f) => Object.entries(d.mods).filter(([, s]) => s.has(f)).map(([n]) => n);
   const where = (names) => names.map((n) => `${n}${inLayout.has(n) ? " (in this layout)" : ""}`).join(", ");
-  const wayfarer = "wayfarer" in d.mods;
   const list = [];
 
   { // board + Accept
-    const other = withFlag("linear").filter((n) => n !== "wayfarer");
+    const other = withFlag("linear");
     const found = [other.length ? `Linear tickets already in mods/${where(other)}` : null,
-      wayfarer ? "Wayfarer (Crewdesk came from it: it has its own board)" : null,
       "worktree" in d.mods ? "Herdr's worktree mod (starts worktrees, not from tickets)" : null,
       d.git ? `Git ${d.git}` : "no Git: Accept still works, but not in new worktrees"].filter(Boolean);
-    const status = placed.has("board") ? "placed" : other.length || wayfarer ? "covered" : "missing";
+    const status = placed.has("board") ? "placed" : other.length ? "covered" : "missing";
     list.push({ id: "board", name: "Linear board + Accept", needs: "a Linear API key (Connect, in the panel); Git for worktrees",
       found, status, rec: status === "covered" ? "Keep yours, unless you want Crewdesk's status/assignee changes and one-click Accept." : "Add it if you work from Linear." });
   }
   { // Needs you
-    const other = withFlag("discord").filter((n) => n !== "wayfarer");
+    const other = withFlag("discord");
     const found = [other.length ? `Discord alerts already in mods/${where(other)}` : null,
-      wayfarer ? "Wayfarer's party list already flags agents that need you" : null,
       "Herdr's own toast when an agent needs you"].filter(Boolean);
-    const status = placed.has("needs") ? "placed" : other.length || wayfarer ? "conflict" : "partial";
+    const status = placed.has("needs") ? "placed" : other.length ? "conflict" : "partial";
     list.push({ id: "needs", name: "Needs you", needs: "nothing (a Discord webhook is optional)", found, status,
       rec: status === "conflict" ? "Pick one alerting panel: two would double the sounds and Discord posts." : "Adds a list of who is waiting, sounds and optional Discord pings on top of Herdr's toast." });
   }
   { // Usage
-    const other = withFlag("usage").filter((n) => n !== "wayfarer");
+    const other = withFlag("usage");
     const found = [other.length ? `usage shown by mods/${where(other)}` : null,
       d.claude ? "Claude Code" : null, d.codex ? "Codex" : null, d.node ? `Node.js ${d.node}` : "no Node.js (Claude's row needs it)",
       d.statusLine === "crewdesk" ? "Crewdesk's status line is already set" : d.statusLine === "unreadable" ? "~/.claude/settings.json isn't valid JSON"
@@ -151,11 +148,6 @@ function features(d, tree) {
     list.push({ id: "usage", name: "Usage limits", needs: "Node.js for Claude's row; nothing for Codex; a key for DeepSeek", found, status,
       rec: !d.claude && !d.codex ? "No Claude Code or Codex found here: rows would stay empty until one is." : status === "covered" ? "Keep yours, or add the strip for SSH machines and Codex too." : "A small strip; also keeps alerts running when it's the only Crewdesk panel.",
       canStatusLine: d.claude && d.node && !d.statusLine });
-  }
-  { // Agents by tab
-    const status = placed.has("tabs") ? "placed" : inLayout.has("agents") || wayfarer ? "partial" : "missing";
-    list.push({ id: "tabs", name: "Agents by tab", needs: "nothing", found: [inLayout.has("agents") ? "Herdr's agents list is in this layout (a flat list)" : null,
-      wayfarer ? "Wayfarer's party list" : null].filter(Boolean), status, rec: "Groups agents and sub-agents by tab, with cleanup of empty tabs." });
   }
   { // Command window key
     const status = d.keyMine ? "placed" : d.keyTaken ? "conflict" : "missing";

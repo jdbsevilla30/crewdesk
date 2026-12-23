@@ -4,7 +4,6 @@
 //     words:  { "Needs you": "Awaiting command", "Start {id} in…": "Send a hero to {id}", … },   // any visible text
 //     look:   { card: "plain" | "framed", animate: false | true },
 //     agents: { "<terminal address>": { name, subtitle, color, avatar, avatarSmall } },       // avatar: an image path
-//     notes:  [{ title, body, tag }],                                                          // pinned under Tabs › All
 //   } })
 //
 // Crewdesk reads the entry for the layout being shown (shared "layout"), so two layouts can dress it differently and
@@ -25,8 +24,6 @@ export function word(key, fallback, vars) {
   return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m)) : s;
 }
 export const look = () => ({ card: "plain", animate: false, ...(entry().look ?? {}) });
-// notes a theme pins under the Tabs board's "All" view: [{ title, body }]
-export const notes = () => entry().notes ?? [];
 export const agentInfo = (address) => (entry().agents ?? {})[address] ?? null;
 // does this layout's theme reword things? (alerts use the theme's lines only then)
 export const themed = () => Object.keys(entry().words ?? {}).length > 0;

@@ -54,7 +54,6 @@ for o in "$HOME_DIR"/mods/*/; do
   grep -rqsE --include='*.js' --include='*.json' --include='*.md' 'discord(app)?\.com/api/webhooks' "$o" && hits="$hits, Discord alerts" || true
   grep -rqsE --include='*.js' --include='*.json' --include='*.md' 'rate_limits|usage\.json' "$o" && hits="$hits, usage" || true
   [ "$n" = worktree ] && hits="$hits, worktrees (Herdr's)" || true
-  [ "$n" = wayfarer ] && hits="$hits, most of Crewdesk (it came from Wayfarer)" || true
   [ -n "$hits" ] && echo "  mods/$n already has: ${hits#, }" || true
 done
 PLACED="$(grep -lsE '"mod"[[:space:]]*:[[:space:]]*"crewdesk"' "$HOME_DIR"/layouts/*.json 2>/dev/null | xargs -n1 basename 2>/dev/null | tr '\n' ' ')"

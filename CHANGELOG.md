@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### New
+- **Close spaces without agents, from the command palette.** *Close spaces without agents* lists every space with no
+  agent in any tab and closes them after one confirm (no second prompt per space). A Crewdesk panel has to be shown
+  for it to answer.
+
+### Removed
+- **The Agents by tab panel (`part: "tabs"`).** Herdr's own agents list in the sidebar covers it. Layouts that still
+  have a `tabs` block show it empty; remove the block. Its theme `notes` went with it.
+- Crewdesk no longer reads settings, keys or usage files left by the theme it was extracted from: it only uses its
+  own `crewdesk.*` settings and `%LOCALAPPDATA%\Crewdesk`.
+
 ## 1.1.0 (2026-12-23)
 
 ### New
@@ -45,7 +56,7 @@ First public release.
 
 ## 0.1.0 (2026-11-29)
 
-First release, extracted from the Wayfarer theme.
+First release.
 
 ### New
 - **Linear board.** Any view, project, team or My-issues URL; workflow columns or four stages; status and assignee
@@ -56,4 +67,4 @@ First release, extracted from the Wayfarer theme.
 - **Usage limits.** Claude 5-hour and weekly bars from Claude Code's status line.
 - **Agents by tab**, the **command window** and **New space on…**.
 - **Theme hook.** Words, look, agent names/avatars and pinned notes per layout, with no code changes.
-- Credentials on this PC only (DPAPI); settings and keys saved by Wayfarer are adopted once.
+- Credentials on this PC only (DPAPI).

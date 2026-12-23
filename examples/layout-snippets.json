@@ -6,8 +6,7 @@
       { "id": "crewdesk-body", "type": "stack", "active": "crewdesk-board", "header": "tabs",
         "children": [
           { "id": "crewdesk-board", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "board" } } },
-          { "id": "crewdesk-needs", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "needs" } } },
-          { "id": "crewdesk-tabs", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "tabs" } } }
+          { "id": "crewdesk-needs", "type": "block", "content": { "mod": "crewdesk", "props": { "part": "needs" } } }
         ] }
     ]
   },

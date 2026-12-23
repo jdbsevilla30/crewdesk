@@ -1,1 +1,8 @@
-{ "place": "none", "title": "Crewdesk", "overlay": { "width": 500, "height": 340 } }
+{
+  "place": "none",
+  "title": "Crewdesk",
+  "overlay": { "width": 500, "height": 340 },
+  "palette": [
+    { "title": "Close spaces without agents", "command": "crewdesk.close-empty-spaces", "words": "clean clear empty idle spaces" }
+  ]
+}
