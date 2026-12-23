@@ -6,6 +6,7 @@
 // A tab with no agent is listed last as "???" with what's really in it underneath.
 //   Dismiss    hides it from this list only (nothing closes); it comes back by itself once an agent starts there
 //   Close tab  really closes the tab and ends its terminals, after a second click to confirm
+//   Close N spaces without agents (in the EMPTY header): closes every space none of whose tabs has an agent, after a confirm
 // Sort (cycles): Urgent · Recent · A–Z · Space. Filter: Active · All. Under All, a theme's pinned notes (theme.js notes).
 // Click a tab: show it · click an agent: go there (one that needs you opens the command window).
 import { div } from "gpui-kit";
@@ -163,13 +164,30 @@ export function questLog(view, t) {
 
   if (filter === "all" && empties.length) {
     const visible = empties.filter((q) => !hidden.includes(q.tab.id));
+    // spaces with no agent in any of their tabs (hidden or not)
+    const emptySpaces = sp.filter((s) => s.tabs.every((tb) => !hs.some((h) => h.a.tab === tb.id)));
+    if (!emptySpaces.length) view.confirmSpaces = false;
+    const headBtn = (id, label, color, tip, act) => div().id(id).px(6).h(20).flex().items_center().rounded(3).cursor_pointer()
+      .border(1).border_color(color).text_size(12).text_color(color === t.border ? t.muted : color).hover((st) => st.bg(t.hover))
+      .tooltip(tip).on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); act(); cx.notify(); }).child(label);
+    const n = emptySpaces.length;
+    const spaceWord = `${n} ${n === 1 ? tr("space") : tr("spaces")}`;
     list.child(h_flex().gap(6).items_center().pt(4)
       .child(div().flex_1().text_size(12).text_color(t.dim).child(`EMPTY  ${empties.length}`))
-      .when(visible.length > 0, (el) => el.child(div().id("q-dismiss-all").px(6).h(20).flex().items_center().rounded(3).cursor_pointer()
-        .border(1).border_color(t.border).text_size(12).text_color(t.muted).hover((st) => st.bg(t.hover))
-        .tooltip("Hide every empty tab from this list; nothing closes")
-        .on_mouse_down("left", stop).on_click(() => setShared(HIDDEN, [...hidden, ...visible.map((q) => q.tab.id)]))
-        .child("Dismiss all empty"))));
+      .when(visible.length > 0 && !view.confirmSpaces, (el) => el.child(headBtn("q-dismiss-all", "Dismiss all empty", t.border,
+        "Hide every empty tab from this list; nothing closes",
+        () => setShared(HIDDEN, [...hidden, ...visible.map((q) => q.tab.id)]))))
+      .when(n > 0 && !view.confirmSpaces, (el) => el.child(headBtn("q-close-spaces", `Close ${spaceWord} without agents`, t.dim,
+        `${tr("Close every space with no agent in any of its tabs")} (${emptySpaces.map((s) => s.name).join(", ")}). Asks first.`,
+        () => { view.confirmSpaces = true; }))));
+    if (view.confirmSpaces && n > 0) {
+      list.child(h_flex().gap(6).items_center()
+        .child(div().flex_1().min_w(0).text_size(12).text_color(t.ansi1)
+          .child(`Close ${spaceWord} (${emptySpaces.map((s) => s.name).join(", ")}) and end their terminals?`))
+        .child(headBtn("q-spaces-yes", "Close", t.ansi1, "Closes those spaces; anything running in them stops",
+          () => { view.confirmSpaces = false; emptySpaces.forEach((s) => run("space.close", { id: s.id })); }))
+        .child(headBtn("q-spaces-no", "Keep", t.muted, "Never mind", () => { view.confirmSpaces = false; })));
+    }
     list.children(shownEmpties.map((q) => emptyCard(t, view, q, hidden)));
     if (nHidden > 0) {
       list.child(div().id("q-show-hidden").px(4).text_size(12).text_color(t.dim).cursor_pointer().hover((st) => st.text_color(t.foreground))

@@ -12,6 +12,8 @@
   button that lists every change and asks before installing. Herdr's read-only layouts get your own copy.
 - The installers list what they found already on the machine (read-only), and open the setup window on a first
   install.
+- **Close every space without agents.** In Agents by tab, under All, the EMPTY header has *Close N spaces without
+  agents*: it names them and asks first, then closes each space where no tab has an agent.
 
 ## 1.0.0 (2026-12-20)
 
