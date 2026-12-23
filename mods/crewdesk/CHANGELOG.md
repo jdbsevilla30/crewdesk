@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 (2026-12-23)
+
 ### New
 - **Pick only what you want at first-time setup.** README and INTEGRATION.md now have a first-time setup: the agent
   first detects what you already have (other boards, alert panels, usage widgets, Herdr's worktree mod, a Claude Code
@@ -14,6 +16,8 @@
   install.
 - **Close every space without agents.** In Agents by tab, under All, the EMPTY header has *Close N spaces without
   agents*: it names them and asks first, then closes each space where no tab has an agent.
+- **A ready-made Herdr layout.** `layouts/crewdesk.json` is Herdr's main layout with the usage strip in the
+  sidebar and the board and Needs you in the side column, shown from the start.
 
 ## 1.0.0 (2026-12-20)
 
